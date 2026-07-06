@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 
 load_dotenv()  # reads GEMINI_API_KEY from your .env file
 
-_GEMINI_MODEL_NAME = "gemini-1.5-flash"  # fast + free-tier friendly
+_GEMINI_MODEL_NAME = "gemini-flash-latest"  # always points to Google's current Flash model
 
 _configured = False
 

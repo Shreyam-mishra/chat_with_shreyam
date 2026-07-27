@@ -17,9 +17,12 @@ from embeddings import embed_texts
 from vectorstore import VectorStore
 from retriever import retrieve_relevant_chunks
 from llm import generate_answer
+from theme import inject_theme, scanning_animation_html          # <-- NEW
 
-st.set_page_config(page_title="𝙎𝙚𝙖𝙘𝙝 𝙬𝙞𝙩𝙝 𝙨𝙝𝙧𝙚𝙮𝙖𝙢 𝘼𝙄 (RAG)", page_icon="✍")
-st.title("𝙎𝙚𝙖𝙘𝙝 𝙬𝙞𝙩𝙝 𝙨𝙝𝙧𝙚𝙮𝙖𝙢 𝘼𝙄 ")
+st.set_page_config(page_title="Seek AI (RAG)", page_icon="✦", layout="centered")
+inject_theme()                                                    # <-- NEW: paints the galaxy background + restyles widgets
+
+st.title("Seek AI")
 st.caption("Upload a PDF, DOCX, or TXT file, then ask questions about it.")
 
 # --- Session state: keeps data alive between user interactions ---
@@ -39,29 +42,36 @@ uploaded_file = st.file_uploader("Upload a document", type=["pdf", "docx", "txt"
 if uploaded_file is not None:
     # Only reprocess if this is a NEW file (avoids re-embedding on every rerun)
     if st.session_state.processed_filename != uploaded_file.name:
-        with st.spinner("Reading and indexing your document... (first run downloads the embedding model, ~30s)"):
-            file_bytes = uploaded_file.read()
 
-            # 1. Extract raw text
-            raw_text = load_document(uploaded_file.name, file_bytes)
+        status = st.empty()                                                          # <-- NEW
+        status.markdown(scanning_animation_html(                                     # <-- NEW
+            "Reading and indexing your document... (first run downloads the embedding model, ~30s)"
+        ), unsafe_allow_html=True)                                                    # <-- NEW
 
-            # 2. Split into overlapping chunks
-            chunks = split_text(raw_text, chunk_size=800, chunk_overlap=100)
+        file_bytes = uploaded_file.read()
 
-            if not chunks:
-                st.error("Couldn't extract any text from this file. Try a different file.")
-            else:
-                # 3. Embed every chunk
-                vectors = embed_texts(chunks)
+        # 1. Extract raw text
+        raw_text = load_document(uploaded_file.name, file_bytes)
 
-                # 4. Store in the vector index
-                store = VectorStore()
-                store.build(vectors, chunks)
-                st.session_state.vector_store = store
-                st.session_state.processed_filename = uploaded_file.name
-                st.session_state.messages = []  # reset chat for the new document
+        # 2. Split into overlapping chunks
+        chunks = split_text(raw_text, chunk_size=800, chunk_overlap=100)
 
-        st.success(f"'{uploaded_file.name}' is ready. Ask a question below!")
+        if not chunks:
+            status.empty()                                                          # <-- NEW
+            st.error("Couldn't extract any text from this file. Try a different file.")
+        else:
+            # 3. Embed every chunk
+            vectors = embed_texts(chunks)
+
+            # 4. Store in the vector index
+            store = VectorStore()
+            store.build(vectors, chunks)
+            st.session_state.vector_store = store
+            st.session_state.processed_filename = uploaded_file.name
+            st.session_state.messages = []  # reset chat for the new document
+
+            status.empty()                                                          # <-- NEW: remove the animation
+            st.success(f"'{uploaded_file.name}' is ready. Ask a question below!")
 
 
 # ============================================================
@@ -85,19 +95,24 @@ if question:
             st.markdown(question)
 
         with st.chat_message("assistant"):
-            with st.spinner("Searching the document..."):
-                # 5. Retrieve the most relevant chunks (the IR step)
-                relevant_chunks = retrieve_relevant_chunks(
-                    question, st.session_state.vector_store, top_k=4
-                )
+            scan = st.empty()                                                        # <-- NEW
+            scan.markdown(scanning_animation_html("Searching the document..."),       # <-- NEW
+                          unsafe_allow_html=True)                                     # <-- NEW
 
-            with st.spinner("Generating answer..."):
-                try:
-                    # 6. Build prompt + call the free LLM API
-                    answer = generate_answer(question, relevant_chunks)
-                except Exception as e:
-                    answer = f"Something went wrong calling the LLM API: {e}"
+            # 5. Retrieve the most relevant chunks (the IR step)
+            relevant_chunks = retrieve_relevant_chunks(
+                question, st.session_state.vector_store, top_k=4
+            )
 
+            scan.markdown(scanning_animation_html("Generating answer..."),            # <-- NEW
+                          unsafe_allow_html=True)                                     # <-- NEW
+            try:
+                # 6. Build prompt + call the free LLM API
+                answer = generate_answer(question, relevant_chunks)
+            except Exception as e:
+                answer = f"Something went wrong calling the LLM API: {e}"
+
+            scan.empty()                                                             # <-- NEW: remove the animation
             st.markdown(answer)
 
             # Optional: let the user see exactly which chunks were used

@@ -18,8 +18,8 @@ from vectorstore import VectorStore
 from retriever import retrieve_relevant_chunks
 from llm import generate_answer
 
-st.set_page_config(page_title="chat with shreyam (RAG)", page_icon="@")
-st.title("Chat with shreyam ")
+st.set_page_config(page_title="𝙎𝙚𝙖𝙘𝙝 𝙬𝙞𝙩𝙝 𝙨𝙝𝙧𝙚𝙮𝙖𝙢 𝘼𝙄 (RAG)", page_icon="✍")
+st.title("𝙎𝙚𝙖𝙘𝙝 𝙬𝙞𝙩𝙝 𝙨𝙝𝙧𝙚𝙮𝙖𝙢 𝘼𝙄 ")
 st.caption("Upload a PDF, DOCX, or TXT file, then ask questions about it.")
 
 # --- Session state: keeps data alive between user interactions ---

@@ -19,10 +19,10 @@ from retriever import retrieve_relevant_chunks
 from llm import generate_answer
 from theme import inject_theme, scanning_animation_html          # <-- NEW
 
-st.set_page_config(page_title="Seek AI (RAG)", page_icon="✦", layout="centered")
+st.set_page_config(page_title="Chat with shreyam (RAG)", page_icon="✦", layout="centered")
 inject_theme()                                                    # <-- NEW: paints the galaxy background + restyles widgets
 
-st.title("Seek AI")
+st.title("Chat with shreyam")
 st.caption("Upload a PDF, DOCX, or TXT file, then ask questions about it.")
 
 # --- Session state: keeps data alive between user interactions ---
